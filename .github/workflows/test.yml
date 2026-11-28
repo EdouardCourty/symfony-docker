@@ -16,7 +16,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:18-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_DB: main_test
           POSTGRES_USER: app
@@ -42,7 +42,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.5
+          php-version: 8.6
 
       - name: Initialise repository
         uses: actions/checkout@v7
@@ -95,7 +95,7 @@ jobs:
 
       - name: Check Doctrine / DB scheme
         working-directory: app
-        run: php bin/console doctrine:schema:validate -v --skip-sync --env=test
+        run: php bin/console doctrine:schema:validate -v --env=test
 
       - name: Load fixtures
         working-directory: app

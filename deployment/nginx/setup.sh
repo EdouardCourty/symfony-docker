@@ -23,7 +23,7 @@ fi
 
 APP_DIR="${APP_DIR:-/var/www/app}"
 DOMAIN="${DOMAIN:-example.com}"
-PHP_VERSION="${PHP_VERSION:-8.4}"
+PHP_VERSION="${PHP_VERSION:-8.6}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SSL_DIR="/etc/ssl/app"

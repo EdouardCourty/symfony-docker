@@ -11,6 +11,8 @@ return $config
     ->setFinder($finder)
     ->setUsingCache(false)
     ->setRiskyAllowed(true)
+    // PHP CS Fixer does not officially support PHP 8.6 yet. Remove once it does.
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setRules([
         '@PSR12' => true,
         'simplified_null_return' => false,
@@ -27,6 +29,5 @@ return $config
         'visibility_required' => true,
         'native_function_invocation' => true,
         'native_constant_invocation' => true,
-        'mb_str_functions' => true,
         'modernize_strpos' => true,
     ]);

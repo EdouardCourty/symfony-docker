@@ -1,4 +1,4 @@
-FROM php:8.5-fpm-alpine
+FROM php:8.6-fpm-alpine
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -14,6 +14,7 @@ RUN apk update && apk add \
     make \
     curl-dev \
     gmp-dev \
+    oniguruma-dev \
     libpq \
     postgresql-dev
 
@@ -28,13 +29,24 @@ RUN docker-php-ext-install \
     zip \
     bcmath \
     intl \
+    mbstring \
     curl \
     gmp
 
 RUN apk add --no-cache --virtual .production-deps $PHPIZE_DEPS
 
-RUN pecl install apcu
-RUN docker-php-ext-enable apcu
+# APCu 5.1.28 (latest release) does not compile against PHP 8.6, and PHP 8.6 images no longer ship PECL.
+# Build a pinned upstream commit until APCu 5.1.29 is released.
+ARG APCU_REF=cafbd6c5a47f15c85bb9c5a355478639a3538f36
+RUN mkdir /tmp/apcu \
+    && curl -fsSL "https://github.com/krakjoe/apcu/archive/${APCU_REF}.tar.gz" | tar xz -C /tmp/apcu --strip-components=1 \
+    && cd /tmp/apcu \
+    && phpize \
+    && ./configure \
+    && make -j"$(nproc)" \
+    && make install \
+    && docker-php-ext-enable apcu \
+    && rm -rf /tmp/apcu
 
 RUN adduser -s /bin/ash -u 1000 -D project_user project_user
 

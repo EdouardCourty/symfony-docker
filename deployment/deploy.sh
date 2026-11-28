@@ -22,7 +22,7 @@ fi
 
 APP_USER="${APP_USER:-www-data}"
 APP_DIR="${APP_DIR:-/var/www/app}"
-PHP_VERSION="${PHP_VERSION:-8.4}"
+PHP_VERSION="${PHP_VERSION:-8.6}"
 
 PHP_DIR="$APP_DIR/app"
 PHP_BIN="/usr/bin/php"
@@ -54,6 +54,10 @@ if [ ! -f "$PHP_DIR/.env.local" ]; then
 fi
 
 echo "📥 Git pull..."
+# APP_DIR appartient à APP_USER (cf. server_setup.sh) alors que le pull tourne en root : sans cette
+# exception, git refuse le dépôt ("detected dubious ownership").
+git config --global --get-all safe.directory | grep -qxF "$APP_DIR" \
+    || git config --global --add safe.directory "$APP_DIR"
 cd "$APP_DIR"
 git pull origin main
 

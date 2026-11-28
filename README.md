@@ -140,10 +140,10 @@ castor worktree:destroy <name> [--delete-branch] [--force]              # Remove
 ## 📚 Tech Stack
 
 ### Application
-- **PHP:** 8.5 (FPM Alpine)
-- **Symfony:** 8.1
+- **PHP:** 8.6 (FPM Alpine)
+- **Symfony:** 8.2
 - **EasyAdmin:** 5.x
-- **PostgreSQL:** 18 Alpine
+- **PostgreSQL:** 19 Alpine
 - **Nginx:** Alpine
 
 ### Development Tools

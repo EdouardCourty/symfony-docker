@@ -13,12 +13,13 @@ security:
 
     firewalls:
         dev:
-            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build|css|images|js)/)
             security: false
 
         main:
             lazy: true
             provider: app_user_provider
+            user_checker_on_refresh: true
             form_login:
                 login_path: admin_login
                 check_path: admin_login
