@@ -2,7 +2,7 @@ name: {{ project_name }}
 
 services:
   database:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     container_name: '{{ project_name }}_database'
     env_file:
       - ./services/database/.env

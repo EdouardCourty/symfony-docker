@@ -2,7 +2,8 @@
 
 ## Prérequis
 
-- VPS Ubuntu (testé visé : 22.04+/24.04+), accès root/sudo.
+- VPS Ubuntu 22.04 ou 24.04 (PHP 8.6 via le PPA `ondrej/php`, pas encore publié pour 26.04), accès
+  root/sudo.
 - DNS du domaine pointé vers l'IP du serveur.
 
 ## Premier setup (ou migration vers un nouveau serveur)
@@ -11,9 +12,9 @@
 sudo DOMAIN=your-domain.example bash deployment/server_setup.sh
 ```
 
-Installe/configure (idempotent, relançable sans risque) : nginx, PHP 8.4 (ou la version native
-disponible si différente — voir détection automatique dans le script) + extensions requises
-(`pdo_pgsql`, `intl`, `curl`, `zip`, `bcmath`, `gmp`, `mbstring`, `xml`, `apcu`, ...), PostgreSQL
+Installe/configure (idempotent, relançable sans risque) : nginx, PHP 8.6 (ou une version native
+plus récente si disponible — voir détection automatique dans le script) + extensions requises
+(`pdo_pgsql`, `intl`, `curl`, `zip`, `bcmath`, `gmp`, `mbstring`, `xml`, et `apcu` si disponible), PostgreSQL
 (rôle + base applicatifs avec authentification par mot de passe — pas le "peer" par défaut — et
 tuning mémoire conservateur, cf. `postgresql/app-tuning.conf.dist`), pool PHP-FPM dédié
 (`pm = ondemand`, économe en RAM), vhost nginx, crontab.

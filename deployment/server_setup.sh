@@ -17,7 +17,7 @@
 #   APP_USER     (défaut: www-data)
 #   APP_DIR      (défaut: /var/www/app)
 #   DOMAIN       (défaut: example.com — à surcharger, pas de valeur sensée par défaut)
-#   PHP_VERSION  (défaut: 8.4)
+#   PHP_VERSION  (défaut: 8.6)
 #   DB_NAME      (défaut: app)
 #   DB_USER      (défaut: app)
 #   DB_PASSWORD  (défaut: généré aléatoirement si le rôle n'existe pas encore)
@@ -39,14 +39,14 @@ done
 APP_USER="${APP_USER:-www-data}"
 APP_DIR="${APP_DIR:-/var/www/app}"
 DOMAIN="${DOMAIN:-example.com}"
-PHP_VERSION="${PHP_VERSION:-8.4}"
+PHP_VERSION="${PHP_VERSION:-8.6}"
 DB_NAME="${DB_NAME:-app}"
 DB_USER="${DB_USER:-app}"
 DB_PASSWORD="${DB_PASSWORD:-}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-PHP_EXTENSION_SUFFIXES=(cli fpm pgsql intl curl zip bcmath gmp mbstring xml apcu)
+PHP_EXTENSION_SUFFIXES=(cli fpm pgsql intl curl zip bcmath gmp mbstring xml)
 
 build_php_extensions() {
     PHP_EXTENSIONS=()
@@ -88,18 +88,17 @@ fi
 # --- PHP -------------------------------------------------------------------
 
 if ! apt-cache show "php${PHP_VERSION}-fpm" &>/dev/null; then
-    # PHP_VERSION absent des dépôts par défaut : soit le système est trop ancien (pas de paquet
-    # PHP moderne du tout, le PPA ondrej/php comble l'écart), soit trop récent (le PPA n'a pas
-    # encore de build pour cette release Ubuntu, mais les dépôts par défaut fournissent déjà une
-    # version plus récente que celle demandée).
+    # PHP_VERSION absent des dépôts par défaut : soit les dépôts par défaut fournissent déjà une
+    # version plus récente (utilisable telle quelle), soit ils sont en retard et le PPA ondrej/php
+    # comble l'écart. Jamais de repli sur une version plus ancienne : composer la refuserait.
     NATIVE_PHP_VERSION="$(apt-cache search -n '^php[0-9]+\.[0-9]+-fpm$' | grep -oP 'php\K[0-9]+\.[0-9]+(?=-fpm)' | sort -V | tail -1)"
 
-    if [ -n "$NATIVE_PHP_VERSION" ]; then
+    if [ -n "$NATIVE_PHP_VERSION" ] && dpkg --compare-versions "$NATIVE_PHP_VERSION" ge "$PHP_VERSION"; then
         echo "📦 PHP ${PHP_VERSION} absent des dépôts, mais PHP ${NATIVE_PHP_VERSION} disponible nativement — utilisation de cette version."
         PHP_VERSION="$NATIVE_PHP_VERSION"
         build_php_extensions
     else
-        echo "📦 Aucun paquet PHP moderne dans les dépôts par défaut, ajout du PPA ondrej/php..."
+        echo "📦 PHP ${PHP_VERSION} absent des dépôts par défaut, ajout du PPA ondrej/php..."
         apt-get install -y software-properties-common
         add-apt-repository -y ppa:ondrej/php
         apt-get update -y
@@ -118,6 +117,12 @@ if [ "${#MISSING_PHP_PACKAGES[@]}" -eq 0 ]; then
 else
     echo "📦 Installation des paquets PHP manquants : ${MISSING_PHP_PACKAGES[*]}"
     apt-get install -y "${MISSING_PHP_PACKAGES[@]}"
+fi
+
+# APCu est optionnel (l'application fonctionne sans) et pas toujours empaqueté pour les versions de
+# PHP récentes : son absence ne doit pas interrompre le setup.
+if ! apt-get install -y "php${PHP_VERSION}-apcu"; then
+    echo "⚠️  php${PHP_VERSION}-apcu indisponible — APCu ignoré."
 fi
 
 if command -v composer &>/dev/null; then
